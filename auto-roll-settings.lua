@@ -20,8 +20,6 @@ local STALL_SECONDS = 0.75
 local ARRIVE_DISTANCE = 1.5 -- studs (horizontal) counted as "at the throw spot"
 
 -- State
-local AutoEnabled = false
--- Only preferences are saved. The START button still starts each session.
 local settingsFile = "auto-roll-settings-v1.json"
 local session = type(getgenv) == "function" and getgenv() or nil
 local settings = session and session.AutoRollPreferences or {}
@@ -58,6 +56,7 @@ local function SaveSetting(key, value)
     end
 end
 
+local AutoEnabled = settings.autoEnabled == true
 local ClicksPerSecond = math.floor(math.clamp(ValidNumber(settings.clicksPerSecond, 1, 4), 1, 20)) -- dead-spot taps per second during the pet run (1-20)
 local InPetRun = false
 local ClicksPaused = false
@@ -1193,8 +1192,10 @@ Btn.Activated:Connect(function()
         ResetThrowCycle()
         ReleaseAllKeys()
     end
+    SaveSetting("autoEnabled", AutoEnabled)
     Refresh()
 end)
+Refresh()
 
 -- Live status text
 task.spawn(function()
