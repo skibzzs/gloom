@@ -50,6 +50,10 @@ local function SaveSetting(key, value)
             writefile(settingsFile, HttpService:JSONEncode(settings))
         end)
     end
+    if key == "autoEnabled" then
+        local state = value and "START" or "STOP"
+        print("[Auto Roll] " .. state .. (saved and " saved to file." or " could not be saved to file."))
+    end
     if not saved and not saveWarningShown then
         saveWarningShown = true
         warn("[Auto Roll] Could not save settings to a file.")
@@ -1187,13 +1191,13 @@ end
 
 Btn.Activated:Connect(function()
     AutoEnabled = not AutoEnabled
+    SaveSetting("autoEnabled", AutoEnabled)
+    Refresh()
     if not AutoEnabled then
         ClicksPaused = false
         ResetThrowCycle()
         ReleaseAllKeys()
     end
-    SaveSetting("autoEnabled", AutoEnabled)
-    Refresh()
 end)
 Refresh()
 
